@@ -13,7 +13,7 @@ import java.util.HexFormat;
 public class Tp2AApplication {
 
     public static void main(String[] args) {
-//        SpringApplication.run(Tp2AApplication.class, args);
+        SpringApplication.run(Tp2AApplication.class, args);
         // Partie 1
         String[] prenoms = {"Angeline", "Cyril", "Dmitry", "Julien", "Laurence", "Matthieu", "Nuno", "Robin", "Sandrine", "Sarah", "Tommy"};
 
