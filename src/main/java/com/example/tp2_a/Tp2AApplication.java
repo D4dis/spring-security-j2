@@ -1,48 +1,75 @@
 package com.example.tp2_a;
 
+import io.jsonwebtoken.Claims;
+import io.jsonwebtoken.Jwts;
+import io.jsonwebtoken.SignatureAlgorithm;
+import io.jsonwebtoken.SignatureException;
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
-import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 
-import java.nio.charset.StandardCharsets;
-import java.security.MessageDigest;
-import java.security.NoSuchAlgorithmException;
-import java.util.HexFormat;
+import java.util.Base64;
+import java.util.Date;
 
 @SpringBootApplication
 public class Tp2AApplication {
 
     public static void main(String[] args) {
         SpringApplication.run(Tp2AApplication.class, args);
-        // Partie 1
-        String[] prenoms = {"Angeline", "Cyril", "Dmitry", "Julien", "Laurence", "Matthieu", "Nuno", "Robin", "Sandrine", "Sarah", "Tommy"};
+        String secretKey = "maSuperCleSecrete123maSuperCleSecrete123";
+        String[] secretKeys = {"essayeDoncCetteChouetteCleSecreteOnVerraSiCaMarche", "maToutAutantChouetteCleSecreteQueJeChoisiCommeJeVeux"};
+        String message = "Voici une chaîne à signer";
+        String[] jwts = {
+                "eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiJleGVtcGxlIiwibWVzc2FnZSI6IlZvaWNpIHVuZSBjaGHDrm5lIMOgIHNpZ25lciIsImlhdCI6MTc0NDgzMTMxNX0.VIBNB1C1j93PUDrbmFJwbJXXbTYNPwEGJbkEQHVZoYg",
 
-        try {
-            for (String prenom : prenoms) {
-                System.out.println(prenom + " : " + getHash(prenom));
+                "eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiJleGVtcGxlIiwibWVzc2FnZSI6IlZvaWNpIHVuZSBjaGHDrm5lIMOgIHNpZ25lciIsImlhdCI6MTc0NDgzMTYwNn0.UZ6IO0Wvrnd4NP63diYjyvkNFNWI1NfDGP9lpfJyJSE",
+
+                "eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiJleGVtcGxlIiwibWVzc2FnZSI6IlZvaWNpIHVuZSBjaGHDrm5lIMOgIHRpZ25lciIsImlhdCI6MTc0NDgzMTY0NX0.5vpcu1T7DmXDuoCBLhBJAQGE3HpNUO41-Tr0rkGrDY0",
+
+                "eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiJleGVtcGxlIiwibWVzc2FnZSI6IlZvaWNpIHVuZSBjaGHDrm5lIMOgIHNpZ25lciIsImlhdCI6MTc0NDgzMTY3OH0.NXvOGwyMKQ9tK2z5dR6ER5tbf2plLlkxgJnCQ0lI13g"
+        };
+        String jwt1 = "eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiJKZSBuZSBzYWlzIHBhcyIsIm1lc3NhZ2UiOiLDoCBtb2kgbcOqbWUiLCJtZXNzYWdlLWNhY2jDqSI6InRyYXZhaWxsZSwgw6dhIGZpbml0IHRvdWpvdXJzIHBhciBwYXllciIsImxodW1vdXIiOiJjJ2VzdCBpbXBvcnRhbnQiLCJpYXQiOjE3NDQ4MzE5MTV9.wdaFguIzdkNKgVaYmSg5jHgYCDenufwjlJEL7T42fLA";
+
+        String jwt = Jwts.builder()
+                .setSubject("exemple")
+                .claim("message", message)
+                .setIssuedAt(new Date())
+                .signWith(SignatureAlgorithm.HS256, secretKey.getBytes())
+                .compact();
+        System.out.println("JWT : " + jwt);
+
+        Claims claim = Jwts.parser()
+                .setSigningKey(secretKey.getBytes())
+                .parseClaimsJws(jwt)
+                .getBody();
+        System.out.println("Message extrait du jwt : " + claim.get("message"));
+
+        for (int i = 0; i < jwts.length; i++) {
+            try {
+                Claims claims = Jwts.parser()
+                        .setSigningKey(secretKey.getBytes())
+                        .parseClaimsJws(jwts[i])
+                        .getBody();
+                System.out.println("JWT " + (i + 1) + " VALIDE - Message : " + claims.get("message"));
+            } catch (Exception e) {
+                System.out.println("JWT " + (i + 1) + " INVALIDE - Erreur : " + e.getMessage());
             }
-        } catch (NoSuchAlgorithmException e) {
-            e.printStackTrace();
+        }
+        for (String key : secretKeys) {
+            try {
+                Claims claim1 = Jwts.parser()
+                        .setSigningKey(key.getBytes())
+                        .parseClaimsJws(jwt1)
+                        .getBody();
+                System.out.println("Clé VALIDE: " + key);
+                System.out.println("Subject: " + claim1.getSubject());
+                System.out.println("Autres messages : " + new String(Base64.getDecoder().decode(jwt1.split("\\.")[1])));
+            } catch (SignatureException e) {
+                System.out.println("Clé invalide : " + key);
+            } catch (Exception e) {
+                System.out.println("Erreur avec : " + key + " - " + e.getMessage());
+            }
         }
 
-        // Partie 3
-        BCryptPasswordEncoder encoder = new BCryptPasswordEncoder();
-        String totohashed1 = encoder.encode("toto");
-        System.out.println("Hash 1 de toto : " + totohashed1);
-        String totohashed2 = encoder.encode("toto");
-        System.out.println("Hash 2 de 'toto': " + totohashed2);
-        String totohaseh = encoder.encode("toto");
-        String newotohaseh = encoder.encode("toto");
-        System.out.println(encoder.matches("toto", totohaseh));
-        System.out.println(encoder.matches("toto", newotohaseh));
-
-    }
-
-    public static String getHash(String input) throws NoSuchAlgorithmException {
-        MessageDigest digest = MessageDigest.getInstance("SHA-256");
-        byte[] hash = digest.digest(input.getBytes(StandardCharsets.UTF_8));
-        String hex = HexFormat.of().formatHex(hash);
-        return (hex);
     }
 
 }
